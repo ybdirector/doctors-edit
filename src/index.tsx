@@ -154,7 +154,7 @@ function getLandingHTML() {
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>닥터스에딧 | 병원 전문 화장품 플랫폼</title>
+  <title>(주)아이디어퍼스트 | 닥터스에딧 병원 전문 화장품 플랫폼</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
   <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
@@ -331,6 +331,7 @@ function getLandingHTML() {
 <nav class="nav-wrap" id="navbar">
   <div class="nav-inner">
     <div class="nav-logo">DoctorsEdit</div>
+    <!-- (주)아이디어퍼스트 -->
     <div class="nav-links">
       <a href="#about">소개</a>
       <a href="#process">입점 과정</a>
@@ -852,6 +853,7 @@ function getLandingHTML() {
     <div class="footer-top">
       <div>
         <div class="footer-logo">DoctorsEdit</div>
+        <div style="font-size:13px;color:rgba(255,255,255,0.7);font-weight:600;margin-bottom:6px">(주)아이디어퍼스트</div>
         <div class="footer-desc">병원이 만든 신뢰를,<br/>모든 채널로 전달합니다.<br/><br/>닥터스에딧은 의료 기관과 소비자를 잇는<br/>병원 전문 화장품 유통 플랫폼입니다.</div>
       </div>
       <div class="footer-col">
@@ -869,21 +871,20 @@ function getLandingHTML() {
         <ul>
           <li><a href="#faq">FAQ</a></li>
           <li><a href="#apply">입점 신청</a></li>
-          <li><a href="mailto:partner@doctorsedit.com">파트너 문의</a></li>
+          <li><a href="tel:02-3445-3333">파트너 문의</a></li>
         </ul>
       </div>
       <div class="footer-col">
         <h4>연락처</h4>
         <ul>
-          <li><a href="mailto:partner@doctorsedit.com">partner@doctorsedit.com</a></li>
-          <li><a href="tel:02-0000-0000">02-0000-0000</a></li>
-          <li><a href="#">서울 강남구 테헤란로 123</a></li>
+          <li><a href="tel:02-3445-3333">02-3445-3333</a></li>
+          <li><a href="#">서울특별시 강남구 영동대로 602 6층</a></li>
         </ul>
       </div>
     </div>
     <div class="footer-bottom">
-      <p>© 2024 DoctorsEdit. All rights reserved.</p>
-      <p style="font-size:13px;color:rgba(255,255,255,0.3)">사업자등록번호: 000-00-00000</p>
+      <p>© 2024 (주)아이디어퍼스트. All rights reserved.</p>
+      <p style="font-size:13px;color:rgba(255,255,255,0.3)">서울특별시 강남구 영동대로 602 6층 &nbsp;|&nbsp; 02-3445-3333</p>
     </div>
   </div>
 </footer>
