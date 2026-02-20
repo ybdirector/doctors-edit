@@ -154,7 +154,7 @@ function getLandingHTML() {
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>(주)아이디어퍼스트 | 닥터스에딧 병원 전문 화장품 플랫폼</title>
+  <title>닥터스에딧 | 병원 전문 화장품 플랫폼</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
   <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
@@ -883,8 +883,8 @@ function getLandingHTML() {
       </div>
     </div>
     <div class="footer-bottom">
-      <p>© 2024 (주)아이디어퍼스트. All rights reserved.</p>
-      <p style="font-size:13px;color:rgba(255,255,255,0.3)">서울특별시 강남구 영동대로 602 6층 &nbsp;|&nbsp; 02-3445-3333</p>
+      <p>© 2026 DoctorsEdit. All rights reserved.</p>
+      <p style="font-size:13px;color:rgba(255,255,255,0.3)">사업자등록번호: 261-81-05797</p>
     </div>
   </div>
 </footer>
