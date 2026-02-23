@@ -6,6 +6,7 @@ import products from './routes/products'
 import contracts from './routes/contracts'
 import distributions from './routes/distributions'
 import dashboard from './routes/dashboard'
+import { getAdminHTML } from './admin'
 
 type Bindings = { DB: D1Database }
 
@@ -134,6 +135,10 @@ app.post('/api/seed', async (c) => {
     return c.json({ error: e.message }, 500)
   }
 })
+
+// Admin Dashboard (내부 관리자 전용)
+app.get('/admin', (c) => c.html(getAdminHTML()))
+app.get('/admin/*', (c) => c.html(getAdminHTML()))
 
 // Frontend - Landing Page (홈페이지)
 app.get('*', (c) => {
