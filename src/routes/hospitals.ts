@@ -75,9 +75,11 @@ hospitals.post('/', async (c) => {
   const body = await c.req.json()
   const { name, registration_number, director_name, specialty, address, city, phone, email, website, bed_count } = body
 
-  if (!name || !registration_number || !director_name || !specialty || !address || !city || !phone || !email) {
-    return c.json({ error: '필수 정보를 모두 입력해주세요.' }, 400)
+  if (!name || !registration_number || !director_name || !specialty || !address || !phone || !email) {
+    return c.json({ error: '필수 정보를 모두 입력해주세요. (병원명, 사업자번호, 원장명, 전문과, 주소, 전화, 이메일)' }, 400)
   }
+  // city가 없으면 address 앞부분에서 추출
+  const resolvedCity = city || (address.split(' ')[0]) || '기타'
 
   const existing = await c.env.DB.prepare('SELECT id FROM hospitals WHERE email = ? OR registration_number = ?')
     .bind(email, registration_number).first()
@@ -86,7 +88,7 @@ hospitals.post('/', async (c) => {
   const result = await c.env.DB.prepare(`
     INSERT INTO hospitals (name, registration_number, director_name, specialty, address, city, phone, email, website, bed_count, status)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')
-  `).bind(name, registration_number, director_name, specialty, address, city, phone, email, website || null, bed_count || 0).run()
+  `).bind(name, registration_number, director_name, specialty, address, resolvedCity, phone, email, website || null, bed_count || 0).run()
 
   await c.env.DB.prepare(`
     INSERT INTO notifications (type, title, message, related_id, related_type)
