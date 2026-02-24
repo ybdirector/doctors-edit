@@ -140,8 +140,21 @@ app.post('/api/seed', async (c) => {
 app.get('/admin', (c) => c.html(getAdminHTML()))
 app.get('/admin/*', (c) => c.html(getAdminHTML()))
 
-// Frontend - Landing Page (홈페이지)
-app.get('*', (c) => {
+// Frontend - Landing Page (홈페이지) - DB 자동 초기화 포함
+app.get('*', async (c) => {
+  // DB 테이블 자동 생성 (없으면 생성, 있으면 무시)
+  try {
+    const tables = [
+      `CREATE TABLE IF NOT EXISTS product_categories (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, name_en TEXT, parent_id INTEGER, description TEXT, sort_order INTEGER DEFAULT 0, is_active INTEGER DEFAULT 1, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)`,
+      `CREATE TABLE IF NOT EXISTS distribution_channels (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, channel_type TEXT NOT NULL, platform TEXT, contact_person TEXT, contact_email TEXT, contact_phone TEXT, commission_rate REAL DEFAULT 0.20, payment_cycle TEXT DEFAULT 'monthly', is_active INTEGER DEFAULT 1, notes TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)`,
+      `CREATE TABLE IF NOT EXISTS hospitals (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, registration_number TEXT UNIQUE NOT NULL, director_name TEXT NOT NULL, specialty TEXT NOT NULL, address TEXT NOT NULL, city TEXT NOT NULL, phone TEXT NOT NULL, email TEXT UNIQUE NOT NULL, website TEXT, bed_count INTEGER DEFAULT 0, status TEXT DEFAULT 'pending', tier TEXT DEFAULT 'standard', partnership_date TEXT, contract_expiry TEXT, notes TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP)`,
+      `CREATE TABLE IF NOT EXISTS notifications (id INTEGER PRIMARY KEY AUTOINCREMENT, type TEXT NOT NULL, title TEXT NOT NULL, message TEXT NOT NULL, related_id INTEGER, related_type TEXT, is_read INTEGER DEFAULT 0, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)`,
+      `CREATE TABLE IF NOT EXISTS activity_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, entity_type TEXT NOT NULL, entity_id INTEGER NOT NULL, action TEXT NOT NULL, actor TEXT, details TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)`
+    ]
+    for (const sql of tables) {
+      await c.env.DB.prepare(sql).run()
+    }
+  } catch(_) {}
   return c.html(getLandingHTML())
 })
 
@@ -152,14 +165,16 @@ function getLandingHTML() {
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>닥터스에딧 | 병원 전문 화장품 플랫폼</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
   <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800&display=swap');
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
-    body { font-family: 'Noto Sans KR', sans-serif; color: #1a1a2e; }
+    body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #1a1a2e; }
 
     /* Nav */
     .nav-wrap { position: fixed; top: 0; width: 100%; z-index: 100; transition: all 0.3s; }
@@ -299,9 +314,9 @@ function getLandingHTML() {
     .footer-bottom p { font-size: 13px; color: rgba(255,255,255,0.4); }
 
     /* Toast */
-    .toast { position: fixed; bottom: 28px; right: 28px; z-index: 9999; background: #059669; color: white; padding: 14px 24px; border-radius: 12px; font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.2); animation: slideUp 0.3s ease; }
-    .toast.error { background: #dc2626; }
-    @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .toast { position: fixed; bottom: 28px; right: 28px; z-index: 99999; background: #059669; color: white; padding: 16px 28px; border-radius: 14px; font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 10px; box-shadow: 0 12px 32px rgba(0,0,0,0.3); animation: slideUp 0.3s ease; max-width: 420px; line-height: 1.5; }
+    .toast.error { background: #dc2626; box-shadow: 0 12px 32px rgba(220,38,38,0.4); }
+    @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
     /* Mobile */
     @media (max-width: 768px) {
@@ -902,11 +917,18 @@ function getLandingHTML() {
 
   // Toast
   function showToast(msg, type='success') {
+    // 기존 toast 제거
+    document.querySelectorAll('.toast').forEach(el => el.remove());
     const t = document.createElement('div');
-    t.className = 'toast ' + type;
+    t.className = 'toast ' + (type === 'error' ? 'error' : '');
     t.innerHTML = (type==='success' ? '✅ ' : '❌ ') + msg;
+    // 클릭하면 닫기
+    t.style.cursor = 'pointer';
+    t.onclick = () => t.remove();
     document.body.appendChild(t);
-    setTimeout(() => t.remove(), 4000);
+    // 성공은 5초, 에러는 8초
+    const duration = type === 'error' ? 8000 : 5000;
+    setTimeout(() => { if(t.parentNode) t.remove(); }, duration);
   }
 
   // Submit apply form
@@ -916,30 +938,48 @@ function getLandingHTML() {
     btn.disabled = true;
     btn.innerHTML = '<span style="display:inline-block;width:18px;height:18px;border:2px solid white;border-top-color:transparent;border-radius:50%;animation:spin 0.8s linear infinite;margin-right:8px"></span> 제출 중...';
 
-    const name = document.getElementById('f-name').value;
-    const email = document.getElementById('f-email').value;
-    const channels = [...document.querySelectorAll('input[name=ch]:checked')].map(c => c.value);
+    const name = document.getElementById('f-name').value.trim();
+    const email = document.getElementById('f-email').value.trim();
+    const regNum = document.getElementById('f-reg').value.trim();
+    const dirName = document.getElementById('f-dir').value.trim();
+    const spec = document.getElementById('f-spec').value;
+    const addr = document.getElementById('f-addr').value.trim();
+    const city = document.getElementById('f-city').value;
+    const phone = document.getElementById('f-phone').value.trim();
+    const website = document.getElementById('f-web').value.trim() || null;
+
+    // 클라이언트 사이드 유효성 검사
+    if (!name || !email || !regNum || !dirName || !spec || !addr || !city || !phone) {
+      showToast('모든 필수 항목을 입력해주세요.', 'error');
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-paper-plane"></i> 입점 신청하기';
+      return;
+    }
 
     try {
-      await axios.post('/api/init');
       const res = await axios.post('/api/hospitals', {
-        name,
-        registration_number: document.getElementById('f-reg').value,
-        director_name: document.getElementById('f-dir').value,
-        specialty: document.getElementById('f-spec').value,
-        address: document.getElementById('f-addr').value,
-        city: document.getElementById('f-city').value,
-        phone: document.getElementById('f-phone').value,
-        email,
-        website: document.getElementById('f-web').value || null
+        name, registration_number: regNum, director_name: dirName,
+        specialty: spec, address: addr, city, phone, email, website
       });
 
       document.getElementById('apply-form').style.display = 'none';
       document.getElementById('success-email').textContent = email;
       document.getElementById('success-box').classList.add('show');
-      showToast(name + ' 입점 신청이 완료되었습니다!');
+      showToast(name + ' 입점 신청이 완료되었습니다! 🎉');
     } catch(err) {
-      const msg = err.response?.data?.error || '신청 처리 중 오류가 발생했습니다.';
+      let msg = '신청 처리 중 오류가 발생했습니다.';
+      if (err.response?.data?.error) {
+        const serverErr = err.response.data.error;
+        if (serverErr.includes('이미 등록된')) {
+          msg = '이미 등록된 이메일 또는 사업자번호입니다. 담당자에게 문의해주세요. (02-3445-3333)';
+        } else {
+          msg = serverErr;
+        }
+      } else if (err.code === 'ECONNABORTED' || err.message?.includes('timeout')) {
+        msg = '서버 응답이 느립니다. 잠시 후 다시 시도해주세요.';
+      } else if (!navigator.onLine) {
+        msg = '인터넷 연결을 확인해주세요.';
+      }
       showToast(msg, 'error');
       btn.disabled = false;
       btn.innerHTML = '<i class="fas fa-paper-plane"></i> 입점 신청하기';

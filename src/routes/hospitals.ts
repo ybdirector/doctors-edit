@@ -90,15 +90,20 @@ hospitals.post('/', async (c) => {
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')
   `).bind(name, registration_number, director_name, specialty, address, resolvedCity, phone, email, website || null, bed_count || 0).run()
 
-  await c.env.DB.prepare(`
-    INSERT INTO notifications (type, title, message, related_id, related_type)
-    VALUES ('hospital_apply', '새 병원 입점 신청', ?, ?, 'hospital')
-  `).bind(`${name}에서 파트너십 신청을 제출했습니다.`, result.meta.last_row_id).run()
+  // 알림/로그는 실패해도 신청은 성공으로 처리
+  try {
+    await c.env.DB.prepare(`
+      INSERT INTO notifications (type, title, message, related_id, related_type)
+      VALUES ('hospital_apply', '새 병원 입점 신청', ?, ?, 'hospital')
+    `).bind(`${name}에서 파트너십 신청을 제출했습니다.`, result.meta.last_row_id).run()
+  } catch(_) {}
 
-  await c.env.DB.prepare(`
-    INSERT INTO activity_logs (entity_type, entity_id, action, actor, details)
-    VALUES ('hospital', ?, 'create', 'system', ?)
-  `).bind(result.meta.last_row_id, JSON.stringify({ name, email })).run()
+  try {
+    await c.env.DB.prepare(`
+      INSERT INTO activity_logs (entity_type, entity_id, action, actor, details)
+      VALUES ('hospital', ?, 'create', 'system', ?)
+    `).bind(result.meta.last_row_id, JSON.stringify({ name, email })).run()
+  } catch(_) {}
 
   return c.json({ id: result.meta.last_row_id, message: '입점 신청이 완료되었습니다.' }, 201)
 })
