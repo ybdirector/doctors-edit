@@ -717,11 +717,11 @@ function getLandingHTML() {
             <div class="form-row">
               <div class="form-group">
                 <label>병원명 <span>*</span></label>
-                <input type="text" id="f-name" required placeholder="예: 강남피부과의원"/>
+                <input type="text" id="f-name" placeholder="예: 강남피부과의원"/>
               </div>
               <div class="form-group">
                 <label>진료과 <span>*</span></label>
-                <select id="f-spec" required>
+                <select id="f-spec">
                   <option value="">선택해주세요</option>
                   <option>피부과</option>
                   <option>성형외과</option>
@@ -737,27 +737,27 @@ function getLandingHTML() {
             <div class="form-row">
               <div class="form-group">
                 <label>대표원장명 <span>*</span></label>
-                <input type="text" id="f-dir" required placeholder="홍길동"/>
+                <input type="text" id="f-dir" placeholder="홍길동"/>
               </div>
               <div class="form-group">
                 <label>사업자등록번호 <span>*</span></label>
-                <input type="text" id="f-reg" required placeholder="000-00-00000"/>
+                <input type="text" id="f-reg" placeholder="000-00-00000"/>
               </div>
             </div>
             <div class="form-row">
               <div class="form-group">
                 <label>연락처 <span>*</span></label>
-                <input type="tel" id="f-phone" required placeholder="02-0000-0000"/>
+                <input type="tel" id="f-phone" placeholder="02-0000-0000"/>
               </div>
               <div class="form-group">
                 <label>이메일 <span>*</span></label>
-                <input type="email" id="f-email" required placeholder="contact@hospital.com"/>
+                <input type="text" id="f-email" placeholder="contact@hospital.com"/>
               </div>
             </div>
             <div class="form-row">
               <div class="form-group">
                 <label>지역 <span>*</span></label>
-                <select id="f-city" required>
+                <select id="f-city">
                   <option value="">선택</option>
                   <option>서울</option><option>부산</option><option>인천</option>
                   <option>대구</option><option>대전</option><option>광주</option>
@@ -766,12 +766,12 @@ function getLandingHTML() {
               </div>
               <div class="form-group">
                 <label>병원 주소 <span>*</span></label>
-                <input type="text" id="f-addr" required placeholder="강남구 테헤란로 123"/>
+                <input type="text" id="f-addr" placeholder="강남구 테헤란로 123"/>
               </div>
             </div>
             <div class="form-group">
               <label>병원 웹사이트 (선택)</label>
-              <input type="url" id="f-web" placeholder="https://hospital.com"/>
+              <input type="text" id="f-web" placeholder="https://hospital.com (선택사항)"/>
             </div>
             <div class="form-group">
               <label>유통 희망 채널 (선택)</label>
@@ -787,12 +787,13 @@ function getLandingHTML() {
               <textarea id="f-note" rows="3" placeholder="궁금한 점이나 특이사항을 자유롭게 적어주세요"></textarea>
             </div>
             <div class="form-agree">
-              <input type="checkbox" id="f-agree" required style="width:16px;height:16px;margin-top:2px;flex-shrink:0"/>
+              <input type="checkbox" id="f-agree" style="width:16px;height:16px;margin-top:2px;flex-shrink:0"/>
               <label for="f-agree" style="font-weight:400;font-size:13px;color:#64748b;cursor:pointer">
                 개인정보 수집·이용에 동의합니다. 수집된 정보는 입점 심사 목적으로만 사용되며, 심사 완료 후 파기됩니다.
               </label>
             </div>
-            <button type="submit" class="btn-submit" id="submit-btn">
+            <div id="form-error" style="display:none;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:12px 16px;margin-bottom:12px;font-size:14px;color:#dc2626;font-weight:500"></div>
+            <button type="button" onclick="submitApply(event)" class="btn-submit" id="submit-btn">
               <i class="fas fa-paper-plane"></i> 입점 신청하기
             </button>
           </form>
@@ -931,30 +932,63 @@ function getLandingHTML() {
     setTimeout(() => { if(t.parentNode) t.remove(); }, duration);
   }
 
-  // Submit apply form
+  // 폼 인라인 에러 표시
+  function showFormError(msg) {
+    const el = document.getElementById('form-error');
+    if (!el) return;
+    el.textContent = '⚠️ ' + msg;
+    el.style.display = 'block';
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function hideFormError() {
+    const el = document.getElementById('form-error');
+    if (el) el.style.display = 'none';
+  }
+
+  // Submit apply form (type=button으로 브라우저 기본 검사 우회)
   async function submitApply(e) {
-    e.preventDefault();
+    if (e && e.preventDefault) e.preventDefault();
+    hideFormError();
+
     const btn = document.getElementById('submit-btn');
-    btn.disabled = true;
-    btn.innerHTML = '<span style="display:inline-block;width:18px;height:18px;border:2px solid white;border-top-color:transparent;border-radius:50%;animation:spin 0.8s linear infinite;margin-right:8px"></span> 제출 중...';
+    const name    = (document.getElementById('f-name')?.value || '').trim();
+    const email   = (document.getElementById('f-email')?.value || '').trim();
+    const regNum  = (document.getElementById('f-reg')?.value || '').trim();
+    const dirName = (document.getElementById('f-dir')?.value || '').trim();
+    const spec    = (document.getElementById('f-spec')?.value || '').trim();
+    const addr    = (document.getElementById('f-addr')?.value || '').trim();
+    const city    = (document.getElementById('f-city')?.value || '').trim();
+    const phone   = (document.getElementById('f-phone')?.value || '').trim();
+    const website = (document.getElementById('f-web')?.value || '').trim() || null;
+    const agreed  = document.getElementById('f-agree')?.checked;
 
-    const name = document.getElementById('f-name').value.trim();
-    const email = document.getElementById('f-email').value.trim();
-    const regNum = document.getElementById('f-reg').value.trim();
-    const dirName = document.getElementById('f-dir').value.trim();
-    const spec = document.getElementById('f-spec').value;
-    const addr = document.getElementById('f-addr').value.trim();
-    const city = document.getElementById('f-city').value;
-    const phone = document.getElementById('f-phone').value.trim();
-    const website = document.getElementById('f-web').value.trim() || null;
+    // 필수 항목 검사
+    const missing = [];
+    if (!name)    missing.push('병원명');
+    if (!spec)    missing.push('진료과');
+    if (!dirName) missing.push('대표원장명');
+    if (!regNum)  missing.push('사업자등록번호');
+    if (!phone)   missing.push('연락처');
+    if (!email)   missing.push('이메일');
+    if (!city)    missing.push('지역');
+    if (!addr)    missing.push('병원 주소');
+    if (!agreed)  missing.push('개인정보 동의');
 
-    // 클라이언트 사이드 유효성 검사
-    if (!name || !email || !regNum || !dirName || !spec || !addr || !city || !phone) {
-      showToast('모든 필수 항목을 입력해주세요.', 'error');
-      btn.disabled = false;
-      btn.innerHTML = '<i class="fas fa-paper-plane"></i> 입점 신청하기';
+    if (missing.length > 0) {
+      showFormError('다음 항목을 입력/확인해주세요: ' + missing.join(', '));
+      showToast('필수 항목을 모두 입력해주세요.', 'error');
       return;
     }
+
+    // 이메일 형식 검사
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showFormError('올바른 이메일 형식이 아닙니다. (예: contact@hospital.com)');
+      showToast('이메일 형식을 확인해주세요.', 'error');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span style="display:inline-block;width:18px;height:18px;border:2px solid white;border-top-color:transparent;border-radius:50%;animation:spin 0.8s linear infinite;margin-right:8px;vertical-align:middle"></span> 제출 중...';
 
     try {
       const res = await axios.post('/api/hospitals', {
@@ -967,20 +1001,21 @@ function getLandingHTML() {
       document.getElementById('success-box').classList.add('show');
       showToast(name + ' 입점 신청이 완료되었습니다! 🎉');
     } catch(err) {
-      let msg = '신청 처리 중 오류가 발생했습니다.';
-      if (err.response?.data?.error) {
-        const serverErr = err.response.data.error;
+      let msg = '신청 처리 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.';
+      if (err.response) {
+        const serverErr = err.response.data?.error || '';
         if (serverErr.includes('이미 등록된')) {
-          msg = '이미 등록된 이메일 또는 사업자번호입니다. 담당자에게 문의해주세요. (02-3445-3333)';
-        } else {
+          msg = '이미 등록된 이메일 또는 사업자번호입니다.\n이미 신청하셨거나 등록된 정보입니다. 문의: 02-3445-3333';
+        } else if (serverErr) {
           msg = serverErr;
+        } else if (err.response.status >= 500) {
+          msg = '서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.';
         }
-      } else if (err.code === 'ECONNABORTED' || err.message?.includes('timeout')) {
-        msg = '서버 응답이 느립니다. 잠시 후 다시 시도해주세요.';
-      } else if (!navigator.onLine) {
+      } else if (!window.navigator.onLine) {
         msg = '인터넷 연결을 확인해주세요.';
       }
-      showToast(msg, 'error');
+      showFormError(msg);
+      showToast(msg.split('\n')[0], 'error');
       btn.disabled = false;
       btn.innerHTML = '<i class="fas fa-paper-plane"></i> 입점 신청하기';
     }
@@ -992,6 +1027,7 @@ function getLandingHTML() {
     document.getElementById('success-box').classList.remove('show');
     document.getElementById('submit-btn').disabled = false;
     document.getElementById('submit-btn').innerHTML = '<i class="fas fa-paper-plane"></i> 입점 신청하기';
+    hideFormError();
   }
 
   // Scroll animation
